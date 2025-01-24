@@ -19,7 +19,7 @@ logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 class RLHealingAgent:
-    """Reinforcement  agent for strategy selection."""
+    """Reinforcement learning agent for strategy selection."""
     def __init__(self, strategies):
         self.strategies = strategies
         self.q_table = np.zeros((len(strategies), 1))  # Q-table for strategy selection
@@ -59,19 +59,25 @@ class SelfHealingFramework:
         for _, row in df.iterrows():
             bdd_step = row['BDD Step'].strip()
             element_id = row['element_id'].strip()
+            css = row['css'].strip()
+            xpath = row['xpath'].strip()
+            full_xpath = row['full_xpath'].strip()
             mappings[bdd_step] = {
                 'element_id': element_id,
-                'locator_strategies': self._generate_locator_strategies(element_id)
+                'css': css,
+                'xpath': xpath,
+                'full_xpath': full_xpath,
+                'locator_strategies': self._generate_locator_strategies(element_id, css, xpath, full_xpath)
             }
         return mappings
 
-    def _generate_locator_strategies(self, element_id: str) -> dict:
+    def _generate_locator_strategies(self, element_id: str, css: str = None, xpath: str = None, full_xpath: str = None) -> dict:
         """Generate multiple locator strategies for an element."""
         return {
             'id': element_id,
-            'css': f'#{element_id}',
-            'xpath': f'//*[@id="{element_id}"]',
-            'xpath_contains': f'//*[contains(@id, "{element_id}")]'
+            'css': css or f'#{element_id}',  # Generate CSS from ID if not provided
+            'xpath': xpath or f"//*[@id='{element_id}']",  # Generate XPath from ID if not provided
+            'full_xpath': full_xpath  # This can be None if not available
         }
 
     def execute_all_steps(self, delay=1.5):
@@ -251,7 +257,17 @@ class SelfHealingFramework:
     def _update_locator_strategies(self, element_info: dict, new_element: dict):
         """Update stored locator strategies with new information."""
         new_id = new_element['attributes']['id']
-        new_strategies = self._generate_locator_strategies(new_id)
+        new_xpath = new_element['attributes'].get('xpath')
+        
+        # Generate CSS selector based on available attributes
+        css_selector = f"#{new_id}" if new_id else None
+        
+        new_strategies = self._generate_locator_strategies(
+            element_id=new_id,
+            css=css_selector,
+            xpath=new_xpath,
+            full_xpath=new_xpath
+        )
 
         self.healing_history[element_info['element_id']] = {
             'timestamp': datetime.now().isoformat(),
