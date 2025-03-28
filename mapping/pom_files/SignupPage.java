@@ -10,13 +10,13 @@ import org.testng.Assert;
 import java.time.Duration;
 
 public class LoginPage {
-    @FindBy(id = "email")
+    @FindBy(id = "user12334")
     WebElement emailInput;
     
-    @FindBy(id = "password")
+    @FindBy(id = "pswd123")
     WebElement passwordInput;
     
-    @FindBy(id = "signup-button")
+    @FindBy(id = "rg12345")
     WebElement signupButton;
     
     private WebDriver driver;
@@ -27,7 +27,7 @@ public class LoginPage {
     }
 
     public void navigateTosignupPage() {
-        driver.get("https://market/signup");
+        driver.get("https://miu.hajat.com.ly/registration.html");
         // Add wait for page load if needed
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(ExpectedConditions.visibilityOf(emailInput));
