@@ -12,13 +12,13 @@ import java.time.Duration;
 public class LoginPage {
     @FindBy(name = "email")
     WebElement emailInput;
-
+    
     @FindBy(id = "psw-1234")
     WebElement passwordInput;
-
+    
     @FindBy(id = "lgn-btn")
     WebElement loginButton;
-
+    
     private WebDriver driver;
 
     public LoginPage(WebDriver driver) {
@@ -28,26 +28,28 @@ public class LoginPage {
 
     public void navigateToLoginPage() {
         driver.get("https://miu.hajat.com.ly/login.html");
+        // Add wait for page load if needed
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(ExpectedConditions.visibilityOf(emailInput));
     }
-
+    
     public void enterUsername(String username) {
         emailInput.clear();
         emailInput.sendKeys(username);
     }
-
+    
     public void enterPassword(String password) {
         passwordInput.clear();
         passwordInput.sendKeys(password);
     }
-
+    
     public void clickLoginButton() {
         loginButton.click();
     }
-
+    
     public void verifyDashboardVisible() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        // Assuming there's a dashboard element with id="dashboard"
         WebElement dashboard = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("dashboard")));
         Assert.assertTrue(dashboard.isDisplayed(), "Dashboard is not visible after login");
     }
